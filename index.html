@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoFarm — Автономный облачный майнинг</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #08080c;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #00ff88;
+            --accent-glow: rgba(0, 255, 136, 0.3);
+            --text-main: #ffffff;
+            --text-muted: #85858a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-bottom: 60px;
+        }
+
+        /* Шапка */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        .status {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-bg);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-color);
+            animation: pulse 2s infinite;
+        }
+
+        /* Главный экран */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        /* Прогресс-бар пула */
+        .pool-progress-container {
+            max-width: 500px;
+            margin: 0 auto 50px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+        }
+
+        .pool-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .pool-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .pool-fill {
+            height: 100%;
+            width: 78%; /* Начальный процент */
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: width 1s ease-in-out;
+        }
+
+        /* Сетка тарифов */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 5%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 35px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .card-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .card-price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .card-stats {
+            border-top: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--card-border);
+            padding: 20px 0;
+            margin-bottom: 25px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        .stat-value.green {
+            color: var(--accent-color);
+        }
+
+        .card-btn {
+            background: var(--text-main);
+            color: var(--bg-color);
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+            text-align: center;
+        }
+
+        .card:hover .card-btn {
+            background: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* Окно живых выплат (Фид) */
+        .live-feed-panel {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            width: 360px;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .feed-container {
+            height: 105px; /* Вмещает ровно 3 строчки */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .feed-item {
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.02);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-left: 2px solid var(--accent-color);
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        .feed-phone {
+            font-family: 'Space Grotesk', sans-serif;
+            color: #e2e2e9;
+        }
+
+        .feed-action {
+            color: var(--text-muted);
+            margin-right: auto;
+            margin-left: 8px;
+        }
+
+        .feed-amount {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        /* Анимации */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Адаптивность для мобилок */
+        @media (max-width: 768px) {
+            h1 { font-size: 34px; }
+            .live-feed-panel {
+                width: calc(100% - 30px);
+                left: 15px;
+                bottom: 15px;
+            }
+            body { padding-bottom: 190px; } /* Место под фид на мобильных */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">⚡️ CRYPTO<span>FARM</span></div>
+        <div class="status">
+            <div class="status-dot"></div>
+            Криптоферма онлайн
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Автономная криптоферма.<br>Зарабатывай на пассиве.</h1>
+        <p>Распределенные вычислительные мощности нового поколения. Подключай готовые пулы облачного майнинга без покупки дорогого оборудования. Моментальный старт и автоматические выплаты каждые 24 часа.</p>
+        
+        <div class="pool-progress-container">
+            <div class="pool-labels">
+                <span>Общая мощность сети арендована</span>
+                <span id="progress-text">78.4%</span>
+            </div>
+            <div class="pool-bar">
+                <div class="pool-fill" id="progress-bar"></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="grid">
+        
+        <div class="card">
+            <div>
+                <div class="card-tag">Быстрый тест</div>
+                <div class="card-price">$10</div>
+                <div class="card-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">В сутки (50%)</span>
+                        <span class="stat-value green">+$5.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Итог за месяц</span>
+                        <span class="stat-value">$150.00</span>
+                    </div>
+                </div>
+            </div>
+            <button class="card-btn">Активировать пул</button>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-tag">Легкий старт</div>
+                <div class="card-price">$50</div>
+                <div class="card-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">В сутки (50%)</span>
+                        <span class="stat-value green">+$25.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Итог за месяц</span>
+                        <span class="stat-value">$750.00</span>
+                    </div>
+                </div>
+            </div>
+            <button class="card-btn">Активировать пул</button>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-tag">Оптимальный выбор</div>
+                <div class="card-price">$200</div>
+                <div class="card-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">В сутки (50%)</span>
+                        <span class="stat-value green">+$100.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Итог за месяц</span>
+                        <span class="stat-value">$3,000.00</span>
+                    </div>
+                </div>
+            </div>
+            <button class="card-btn">Активировать пул</button>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-tag">Повышенная мощность</div>
+                <div class="card-price">$500</div>
+                <div class="card-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">В сутки (50%)</span>
+                        <span class="stat-value green">+$250.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Итог за месяц</span>
+                        <span class="stat-value">$7,500.00</span>
+                    </div>
+                </div>
+            </div>
+            <button class="card-btn">Активировать пул</button>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-tag">Профессиональный майнинг</div>
+                <div class="card-price">$1000</div>
+                <div class="card-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">В сутки (50%)</span>
+                        <span class="stat-value green">+$500.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Итог за месяц</span>
+                        <span class="stat-value">$15,000.00</span>
+                    </div>
+                </div>
+            </div>
+            <button class="card-btn">Активировать пул</button>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-tag">VIP Максимум (Лимитирован)</div>
+                <div class="card-price">$10000</div>
+                <div class="card-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">В сутки (50%)</span>
+                        <span class="stat-value green">+$5,000.00</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Итог за месяц</span>
+                        <span class="stat-value">$150,000.00</span>
+                    </div>
+                </div>
+            </div>
+            <button class="card-btn">Активировать пул</button>
+        </div>
+
+    </main>
+
+    <div class="live-feed-panel">
+        <div class="feed-header">
+            <div class="status-dot" style="background-color: #ff3b30; box-shadow: 0 0 8px #ff3b30;"></div>
+            Живой лог выплат (Транзакции)
+        </div>
+        <div class="feed-container" id="feed-container">
+            </div>
+    </div>
+
+    <script>
+        // --- 1. СКРИПТ ЖИВЫХ ВЫПЛАТ ---
+        const feedContainer = document.getElementById('feed-container');
+        
+        // Функция для генерации случайного числа в диапазоне
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Функция создания новой строчки выплаты
+        function generateLivePayout() {
+            // Генерируем случайный хвост номера телефона из 2 цифр
+            const phoneTail = getRandomInt(10, 99);
+            // Генерируем рандомную сумму от 10 до 2000 долларов
+            const amount = getRandomInt(10, 2000);
+
+            // Создаем элемент строки
+            const item = document.createElement('div');
+            item.className = 'feed-item';
+            item.innerHTML = `
+                <span class="feed-phone">+9936*****${phoneTail}</span>
+                <span class="feed-action">вывел</span>
+                <span class="feed-amount">$${amount}.00</span>
+            `;
+
+            // Добавляем в начало контейнера
+            feedContainer.insertBefore(item, feedContainer.firstChild);
+
+            // Если выплат больше 3, удаляем самую старую снизу, чтобы не перегружать страницу
+            if (feedContainer.children.length > 3) {
+                feedContainer.removeChild(feedContainer.lastChild);
+            }
+        }
+
+        // Запуск генерации каждую 1 секунду (1000 миллисекунд)
+        setInterval(generateLivePayout, 1000);
+        
+        // Создадим первые 3 выплаты сразу при загрузке, чтобы окно не было пустым
+        for(let i=0; i<3; i++) { generateLivePayout(); }
+
+
+        // --- 2. ДИНАМИКА ПРОГРЕСС-БАРА ---
+        // Имитируем, что пул медленно выкупают
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        let currentProgress = 78.4;
+
+        setInterval(() => {
+            if (currentProgress < 99.1) {
+                currentProgress += (Math.random() * 0.1); // увеличиваем на случайную долю процента
+                progressBar.style.width = currentProgress + '%';
+                progressText.innerText = currentProgress.toFixed(1) + '%';
+            }
+        }, 4000);
+    </script>
+</body>
+</html>
