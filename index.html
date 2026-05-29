@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CryptoFarm — Автономный облачный майнинг</title>
+    <title>CryptoFarm — Autonomous Cloud Mining</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -31,6 +31,100 @@
             color: var(--text-main);
             overflow-x: hidden;
             padding-bottom: 60px;
+        }
+
+        /* --- ЭКРАН РЕГИСТРАЦИИ --- */
+        #auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--bg-color);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .auth-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-group {
+            margin-bottom: 20px;
+        }
+
+        .auth-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            padding: 14px 16px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .auth-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: var(--text-main);
+            color: var(--bg-color);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .auth-btn:hover {
+            background: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* --- ОСНОВНОЙ КОНТЕНТ (СКРЫТ ДО АВТОРИЗАЦИИ) --- */
+        #main-content {
+            display: none;
         }
 
         /* Шапка */
@@ -131,7 +225,7 @@
 
         .pool-fill {
             height: 100%;
-            width: 78%; /* Начальный процент */
+            width: 78%;
             background: var(--accent-color);
             box-shadow: 0 0 10px var(--accent-glow);
             transition: width 1s ease-in-out;
@@ -157,6 +251,7 @@
             justify-content: space-between;
             transition: transform 0.3s ease, border-color 0.3s ease;
             backdrop-filter: blur(10px);
+            position: relative;
         }
 
         .card:hover {
@@ -221,6 +316,7 @@
             cursor: pointer;
             transition: background 0.2s ease, box-shadow 0.2s ease;
             text-align: center;
+            width: 100%;
         }
 
         .card:hover .card-btn {
@@ -228,7 +324,49 @@
             box-shadow: 0 0 20px var(--accent-glow);
         }
 
-        /* Окно живых выплат (Фид) */
+        /* Динамический блок вывода внутри карточки */
+        .payout-action-container {
+            display: none;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .timer-display span {
+            color: #ff3b30;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .withdraw-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.2);
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.3s;
+        }
+
+        .withdraw-btn.active {
+            background: var(--accent-color);
+            color: var(--bg-color);
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* Живой лог выплат (Фид) */
         .live-feed-panel {
             position: fixed;
             bottom: 25px;
@@ -257,7 +395,7 @@
         }
 
         .feed-container {
-            height: 105px; /* Вмещает ровно 3 строчки */
+            height: 105px;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -292,6 +430,113 @@
             font-weight: 600;
         }
 
+        /* --- ПОП-АП ОКНО ОПЛАТЫ --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 4, 6, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #0f0f15;
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 35px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .network-badge {
+            display: inline-block;
+            background: rgba(255, 165, 0, 0.15);
+            color: #ffa500;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .address-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--card-border);
+            padding: 14px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 13px;
+            word-break: break-all;
+            color: #d1d1d6;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .modal-btn {
+            width: 100%;
+            background: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--accent-glow);
+            transition: opacity 0.2s;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Стили состояния загрузки/отсчета */
+        .checking-container {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 255, 136, 0.1);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        .countdown-text {
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .countdown-text span {
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
         /* Анимации */
         @keyframes pulse {
             0% { transform: scale(1); opacity: 1; }
@@ -304,7 +549,11 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Адаптивность для мобилок */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Адаптивность */
         @media (max-width: 768px) {
             h1 { font-size: 34px; }
             .live-feed-panel {
@@ -312,206 +561,374 @@
                 left: 15px;
                 bottom: 15px;
             }
-            body { padding-bottom: 190px; } /* Место под фид на мобильных */
+            body { padding-bottom: 190px; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo">⚡️ CRYPTO<span>FARM</span></div>
-        <div class="status">
-            <div class="status-dot"></div>
-            Криптоферма онлайн
+    <div id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-title">Registration</div>
+            <div class="auth-subtitle">All fields must be filled in English characters only</div>
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <div class="auth-group">
+                    <label>Phone Number</label>
+                    <input type="text" class="auth-input" id="auth-phone" required placeholder="e.g. +99361234567" pattern="[a-zA-Z0-9+ ]+">
+                </div>
+                <div class="auth-group">
+                    <label>Password</label>
+                    <input type="password" class="auth-input" id="auth-pass" required placeholder="Enter password" pattern="[a-zA-Z0-9]+">
+                </div>
+                <div class="auth-group">
+                    <label>Confirm Password</label>
+                    <input type="password" class="auth-input" id="auth-confirm" required placeholder="Repeat password" pattern="[a-zA-Z0-9]+">
+                </div>
+                <div class="auth-group">
+                    <label>Secret Word</label>
+                    <input type="text" class="auth-input" id="auth-secret" required placeholder="e.g. SecurityWord" pattern="[a-zA-Z0-9]+">
+                </div>
+                <button type="submit" class="auth-btn">Create Account</button>
+            </form>
         </div>
-    </header>
+    </div>
 
-    <section class="hero">
-        <h1>Автономная криптоферма.<br>Зарабатывай на пассиве.</h1>
-        <p>Распределенные вычислительные мощности нового поколения. Подключай готовые пулы облачного майнинга без покупки дорогого оборудования. Моментальный старт и автоматические выплаты каждые 24 часа.</p>
-        
-        <div class="pool-progress-container">
-            <div class="pool-labels">
-                <span>Общая мощность сети арендована</span>
-                <span id="progress-text">78.4%</span>
+    <div id="main-content">
+        <header>
+            <div class="logo">⚡️ CRYPTO<span>FARM</span></div>
+            <div class="status">
+                <div class="status-dot"></div>
+                CryptoFarm Online
             </div>
-            <div class="pool-bar">
-                <div class="pool-fill" id="progress-bar"></div>
-            </div>
-        </div>
-    </section>
+        </header>
 
-    <main class="grid">
-        
-        <div class="card">
-            <div>
-                <div class="card-tag">Быстрый тест</div>
-                <div class="card-price">$10</div>
-                <div class="card-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">В сутки (50%)</span>
-                        <span class="stat-value green">+$5.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Итог за месяц</span>
-                        <span class="stat-value">$150.00</span>
-                    </div>
+        <section class="hero">
+            <h1>Autonomous Cloud Mining.<br>Earn Passively.</h1>
+            <p>Next-generation distributed computing power. Connect to ready-made cloud mining pools without buying expensive hardware. Instant start and automated payouts every 24 hours.</p>
+            
+            <div class="pool-progress-container">
+                <div class="pool-labels">
+                    <span>Total network power leased</span>
+                    <span id="progress-text">78.4%</span>
+                </div>
+                <div class="pool-bar">
+                    <div class="pool-fill" id="progress-bar"></div>
                 </div>
             </div>
-            <button class="card-btn">Активировать пул</button>
-        </div>
+        </section>
 
-        <div class="card">
-            <div>
-                <div class="card-tag">Легкий старт</div>
-                <div class="card-price">$50</div>
-                <div class="card-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">В сутки (50%)</span>
-                        <span class="stat-value green">+$25.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Итог за месяц</span>
-                        <span class="stat-value">$750.00</span>
+        <main class="grid">
+            <div class="card" id="card-pool-10">
+                <div>
+                    <div class="card-tag">Quick Test</div>
+                    <div class="card-price">$10</div>
+                    <div class="card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Daily (50%)</span>
+                            <span class="stat-value green">+$5.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Monthly total</span>
+                            <span class="stat-value">$150.00</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <button class="card-btn">Активировать пул</button>
-        </div>
-
-        <div class="card">
-            <div>
-                <div class="card-tag">Оптимальный выбор</div>
-                <div class="card-price">$200</div>
-                <div class="card-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">В сутки (50%)</span>
-                        <span class="stat-value green">+$100.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Итог за месяц</span>
-                        <span class="stat-value">$3,000.00</span>
-                    </div>
+                <button class="card-btn" onclick="openPaymentModal(10, 'card-pool-10')">Activate Pool</button>
+                <div class="payout-action-container">
+                    <div class="timer-display">Next payout: <span class="timer-clock">24:00:00</span></div>
+                    <button class="withdraw-btn" disabled>Withdraw</button>
                 </div>
             </div>
-            <button class="card-btn">Активировать пул</button>
-        </div>
 
-        <div class="card">
-            <div>
-                <div class="card-tag">Повышенная мощность</div>
-                <div class="card-price">$500</div>
-                <div class="card-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">В сутки (50%)</span>
-                        <span class="stat-value green">+$250.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Итог за месяц</span>
-                        <span class="stat-value">$7,500.00</span>
+            <div class="card" id="card-pool-50">
+                <div>
+                    <div class="card-tag">Easy Start</div>
+                    <div class="card-price">$50</div>
+                    <div class="card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Daily (50%)</span>
+                            <span class="stat-value green">+$25.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Monthly total</span>
+                            <span class="stat-value">$750.00</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <button class="card-btn">Активировать пул</button>
-        </div>
-
-        <div class="card">
-            <div>
-                <div class="card-tag">Профессиональный майнинг</div>
-                <div class="card-price">$1000</div>
-                <div class="card-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">В сутки (50%)</span>
-                        <span class="stat-value green">+$500.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Итог за месяц</span>
-                        <span class="stat-value">$15,000.00</span>
-                    </div>
+                <button class="card-btn" onclick="openPaymentModal(50, 'card-pool-50')">Activate Pool</button>
+                <div class="payout-action-container">
+                    <div class="timer-display">Next payout: <span class="timer-clock">24:00:00</span></div>
+                    <button class="withdraw-btn" disabled>Withdraw</button>
                 </div>
             </div>
-            <button class="card-btn">Активировать пул</button>
-        </div>
 
-        <div class="card">
-            <div>
-                <div class="card-tag">VIP Максимум (Лимитирован)</div>
-                <div class="card-price">$10000</div>
-                <div class="card-stats">
-                    <div class="stat-row">
-                        <span class="stat-label">В сутки (50%)</span>
-                        <span class="stat-value green">+$5,000.00</span>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Итог за месяц</span>
-                        <span class="stat-value">$150,000.00</span>
+            <div class="card" id="card-pool-200">
+                <div>
+                    <div class="card-tag">Optimal Choice</div>
+                    <div class="card-price">$200</div>
+                    <div class="card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Daily (50%)</span>
+                            <span class="stat-value green">+$100.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Monthly total</span>
+                            <span class="stat-value">$3,000.00</span>
+                        </div>
                     </div>
                 </div>
+                <button class="card-btn" onclick="openPaymentModal(200, 'card-pool-200')">Activate Pool</button>
+                <div class="payout-action-container">
+                    <div class="timer-display">Next payout: <span class="timer-clock">24:00:00</span></div>
+                    <button class="withdraw-btn" disabled>Withdraw</button>
+                </div>
             </div>
-            <button class="card-btn">Активировать пул</button>
-        </div>
 
-    </main>
-
-    <div class="live-feed-panel">
-        <div class="feed-header">
-            <div class="status-dot" style="background-color: #ff3b30; box-shadow: 0 0 8px #ff3b30;"></div>
-            Живой лог выплат (Транзакции)
-        </div>
-        <div class="feed-container" id="feed-container">
+            <div class="card" id="card-pool-500">
+                <div>
+                    <div class="card-tag">High Performance</div>
+                    <div class="card-price">$500</div>
+                    <div class="card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Daily (50%)</span>
+                            <span class="stat-value green">+$250.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Monthly total</span>
+                            <span class="stat-value">$7,500.00</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="card-btn" onclick="openPaymentModal(500, 'card-pool-500')">Activate Pool</button>
+                <div class="payout-action-container">
+                    <div class="timer-display">Next payout: <span class="timer-clock">24:00:00</span></div>
+                    <button class="withdraw-btn" disabled>Withdraw</button>
+                </div>
             </div>
+
+            <div class="card" id="card-pool-1000">
+                <div>
+                    <div class="card-tag">Professional Mining</div>
+                    <div class="card-price">$1000</div>
+                    <div class="card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Daily (50%)</span>
+                            <span class="stat-value green">+$500.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Monthly total</span>
+                            <span class="stat-value">$15,000.00</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="card-btn" onclick="openPaymentModal(1000, 'card-pool-1000')">Activate Pool</button>
+                <div class="payout-action-container">
+                    <div class="timer-display">Next payout: <span class="timer-clock">24:00:00</span></div>
+                    <button class="withdraw-btn" disabled>Withdraw</button>
+                </div>
+            </div>
+
+            <div class="card" id="card-pool-10000">
+                <div>
+                    <div class="card-tag">VIP Maximum (Limited)</div>
+                    <div class="card-price">$10000</div>
+                    <div class="card-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Daily (50%)</span>
+                            <span class="stat-value green">+$5,000.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Monthly total</span>
+                            <span class="stat-value">$150,000.00</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="card-btn" onclick="openPaymentModal(10000, 'card-pool-10000')">Activate Pool</button>
+                <div class="payout-action-container">
+                    <div class="timer-display">Next payout: <span class="timer-clock">24:00:00</span></div>
+                    <button class="withdraw-btn" disabled>Withdraw</button>
+                </div>
+            </div>
+        </main>
+
+        <div class="live-feed-panel">
+            <div class="feed-header">
+                <div class="status-dot" style="background-color: #ff3b30; box-shadow: 0 0 8px #ff3b30;"></div>
+                Live Payouts Log (Transactions)
+            </div>
+            <div class="feed-container" id="feed-container"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal-card">
+            <div id="modal-payment-state">
+                <div class="modal-title">Deposit Request</div>
+                <div style="text-align: center;"><span class="network-badge">Network: BEP20 (BSC)</span></div>
+                
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px; text-align: center;">
+                    Send exactly <strong id="modal-amount-display" style="color:#fff;">$0</strong> USDT to the address below:
+                </div>
+                <div class="address-box" id="wallet-address">0x71C7656EC7ab88b098defB751B7401B5f6d14503</div>
+                
+                <button class="modal-btn" onclick="startPaymentVerification()">I have sent the money</button>
+            </div>
+
+            <div id="modal-checking-state" class="checking-container">
+                <div class="spinner"></div>
+                <div class="modal-title">Verifying Transaction</div>
+                <div class="countdown-text">Please wait: <span id="verification-countdown">20</span>s</div>
+            </div>
+        </div>
     </div>
 
     <script>
-        // --- 1. СКРИПТ ЖИВЫХ ВЫПЛАТ ---
+        // --- ПЕРЕМЕННЫЕ ХРАНЕНИЯ ТЕКУЩЕГО ВЫБРАННОГО ПЛАНА ---
+        let activeTargetCardId = null;
+
+        // --- 1. ЛОГИКА РЕГИСТРАЦИИ ---
+        function handleAuth(event) {
+            event.preventDefault();
+            
+            const pass = document.getElementById('auth-pass').value;
+            const confirm = document.getElementById('auth-confirm').value;
+            
+            if (pass !== confirm) {
+                alert("Passwords do not match!");
+                return;
+            }
+            
+            // Если пароли совпали, скрываем форму регистрации и открываем сайт
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        }
+
+        // --- 2. ЛОГИКА ОКНА ОПЛАТЫ И ОТСЧЕТА 20 СЕКУНД ---
+        const paymentModal = document.getElementById('payment-modal');
+        const paymentState = document.getElementById('modal-payment-state');
+        const checkingState = document.getElementById('modal-checking-state');
+        const countdownDisplay = document.getElementById('verification-countdown');
+
+        function openPaymentModal(amount, cardId) {
+            activeTargetCardId = cardId;
+            document.getElementById('modal-amount-display').innerText = '$' + amount;
+            
+            // Возврат окна в исходное состояние ввода данных
+            paymentState.style.display = 'block';
+            checkingState.style.display = 'none';
+            paymentModal.style.display = 'flex';
+        }
+
+        function startPaymentVerification() {
+            // Переключаемся на состояние загрузки
+            paymentState.style.display = 'none';
+            checkingState.style.display = 'block';
+            
+            let timeLeft = 20;
+            countdownDisplay.innerText = timeLeft;
+            
+            const interval = setInterval(() => {
+                timeLeft--;
+                countdownDisplay.innerText = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    closePaymentModalAndActivatePool();
+                }
+            }, 1000);
+        }
+
+        function closePaymentModalAndActivatePool() {
+            paymentModal.style.display = 'none';
+            if (activeTargetCardId) {
+                activateMiningPool(activeTargetCardId);
+            }
+        }
+
+        // --- 3. ЗАПУСК ТАРИФА И ТАЙМЕР ОБРАТНОГО ОТСЧЕТА НА 24 ЧАСА ---
+        function activateMiningPool(cardId) {
+            const card = document.getElementById(cardId);
+            const initialBtn = card.querySelector('.card-btn');
+            const payoutContainer = card.querySelector('.payout-action-container');
+            const timerClock = card.querySelector('.timer-clock');
+            const withdrawBtn = card.querySelector('.withdraw-btn');
+
+            // Скрываем начальную кнопку покупки
+            initialBtn.style.display = 'none';
+            // Показываем контейнер с таймером и кнопкой вывода
+            payoutContainer.style.display = 'block';
+
+            // 24 часа в секундах = 86400
+            let totalSeconds = 24 * 60 * 60; 
+
+            function updateCardTimer() {
+                let hrs = Math.floor(totalSeconds / 3600);
+                let mins = Math.floor((totalSeconds % 3600) / 60);
+                let secs = totalSeconds % 60;
+
+                // Форматирование вывода нулей (01:05:09)
+                let formattedTime = 
+                    (hrs < 10 ? "0" : "") + hrs + ":" + 
+                    (mins < 10 ? "0" : "") + mins + ":" + 
+                    (secs < 10 ? "0" : "") + secs;
+
+                timerClock.innerText = formattedTime;
+
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    setTimeout(updateCardTimer, 1000);
+                } else {
+                    // Время вышло, делаем кнопку вывода активной
+                    timerClock.innerText = "Available";
+                    withdrawBtn.removeAttribute('disabled');
+                    withdrawBtn.classList.add('active');
+                }
+            }
+
+            updateCardTimer();
+        }
+
+        // --- 4. СКРИПТ ЖИВЫХ ВЫПЛАТ (ИНТЕРВАЛ ОТ 2 ДО 10 СЕКУНД) ---
         const feedContainer = document.getElementById('feed-container');
         
-        // Функция для генерации случайного числа в диапазоне
         function getRandomInt(min, max) {
             return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
-        // Функция создания новой строчки выплаты
         function generateLivePayout() {
-            // Генерируем случайный хвост номера телефона из 2 цифр
             const phoneTail = getRandomInt(10, 99);
-            // Генерируем рандомную сумму от 10 до 2000 долларов
             const amount = getRandomInt(10, 2000);
 
-            // Создаем элемент строки
             const item = document.createElement('div');
             item.className = 'feed-item';
             item.innerHTML = `
                 <span class="feed-phone">+9936*****${phoneTail}</span>
-                <span class="feed-action">вывел</span>
+                <span class="feed-action">withdrew</span>
                 <span class="feed-amount">$${amount}.00</span>
             `;
 
-            // Добавляем в начало контейнера
             feedContainer.insertBefore(item, feedContainer.firstChild);
 
-            // Если выплат больше 3, удаляем самую старую снизу, чтобы не перегружать страницу
             if (feedContainer.children.length > 3) {
                 feedContainer.removeChild(feedContainer.lastChild);
             }
+
+            const nextDelay = getRandomInt(2000, 10000);
+            setTimeout(generateLivePayout, nextDelay);
+        }
+        
+        for(let i = 0; i < 3; i++) { 
+            setTimeout(generateLivePayout, i * 200); 
         }
 
-        // Запуск генерации каждую 1 секунду (1000 миллисекунд)
-        setInterval(generateLivePayout, 1000);
-        
-        // Создадим первые 3 выплаты сразу при загрузке, чтобы окно не было пустым
-        for(let i=0; i<3; i++) { generateLivePayout(); }
-
-
-        // --- 2. ДИНАМИКА ПРОГРЕСС-БАРА ---
-        // Имитируем, что пул медленно выкупают
+        // --- 5. ДИНАМИКА ПРОГРЕСС-БАРА ---
         const progressBar = document.getElementById('progress-bar');
         const progressText = document.getElementById('progress-text');
         let currentProgress = 78.4;
 
         setInterval(() => {
             if (currentProgress < 99.1) {
-                currentProgress += (Math.random() * 0.1); // увеличиваем на случайную долю процента
+                currentProgress += (Math.random() * 0.1); 
                 progressBar.style.width = currentProgress + '%';
                 progressText.innerText = currentProgress.toFixed(1) + '%';
             }
